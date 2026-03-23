@@ -248,6 +248,24 @@
             <p>历史统计 · 美图欣赏 · 未来预测</p>
         </header>
 
+        <!-- 未来一周预测 -->
+        <div class="card">
+            <h2>🔮 未来一周 云海预测</h2>
+            <div class="forecast-grid" id="forecastGrid">
+                <!-- 动态生成 -->
+            </div>
+            <button class="refresh-btn" onclick="updateWeather()">🔄 更新天气数据</button>
+            <div class="update-info" style="text-align: left; margin-top: 15px; line-height: 1.6;">
+                <strong>📋 预测逻辑：</strong>云海概率基于以下四个气象条件计算：<br>
+                • 前一日有降雨 <code>+30分</code><br>
+                • 相对湿度 &gt; 70% <code>+25分</code><br>
+                • 风速 &lt; 10km/h（风力&lt;3级）<code>+20分</code><br>
+                • 昼夜温差 &gt; 8℃ <code>+25分</code><br>
+                总分 = 云海概率，满分100分。得分越高，看到云海的可能性越大。<br>
+                数据来源：wttr.in 公开气象数据，支持手动刷新，每晚自动更新。
+            </div>
+        </div>
+
         <!-- 历史一周云海率 -->
         <div class="card">
             <h2>📊 过去一周 云海出现率</h2>
@@ -266,18 +284,6 @@
                 <!-- 动态生成 -->
             </div>
         </div>
-
-        <!-- 未来一周预测 -->
-        <div class="card">
-            <h2>🔮 未来一周 云海预测</h2>
-            <div class="forecast-grid" id="forecastGrid">
-                <!-- 动态生成 -->
-            </div>
-            <button class="refresh-btn" onclick="updateWeather()">🔄 更新天气数据</button>
-            <div class="update-info">
-                预测基于wttr.in公开气象数据，每晚自动更新
-            </div>
-        </div>
     </div>
 
     <script>
@@ -294,11 +300,11 @@
 
         // 云海图片来源（来自公开网络）
         const cloudSeaPhotos = [
-            { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', caption: '太子尖日出云海 @户外探险', date: '2024-10' },
-            { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800', caption: '云海翻腾 太子尖顶', date: '2025-02' },
-            { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800', caption: '云雾缭绕 群山若隐', date: '2025-03' },
-            { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800', caption: '雨后太子尖 仙境云海', date: '2026-03' },
-            { url: 'https://images.unsplash.com/photo-1470770841043-c452e980e158?w=800', caption: '日出东方 云海金辉', date: '2025-11' },
+            { url: 'https://searchengineland.com/wp-content/seloads/2015/08/sea-clouds-blue-sky-mountain.jpg', caption: '太子尖日出云海 @户外探险', date: '2024-10' },
+            { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', caption: '云海翻腾 太子尖顶', date: '2025-02' },
+            { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800', caption: '云雾缭绕 群山若隐', date: '2025-03' },
+            { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800', caption: '雨后太子尖 仙境云海', date: '2026-03' },
+            { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800', caption: '日出东方 云海金辉', date: '2025-11' },
             { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800', caption: '冬日云海 雾凇相伴', date: '2026-01' },
         ];
 
@@ -357,7 +363,7 @@
                 云海形成条件:
                 1. 前一天有降雨 ✓
                 2. 湿度 > 70% ✓
-                3. 风力 < 3级 (< 10km/h) ✓
+                3. 风力 < 3级 ✓
                 4. 温差 > 8℃ ✓
             */
             let prob = 0;
@@ -370,14 +376,12 @@
 
         // 获取天气emoji
         function getWeatherEmoji(code) {
-            if (!code) return '🌈';
-            code = code.toLowerCase();
             if (code.includes('rain') || code.includes('drizzle')) return '🌧️';
             if (code.includes('cloud') || code.includes('overcast')) return '☁️';
             if (code.includes('sun') || code.includes('clear')) return '☀️';
             if (code.includes('patchy')) return '🌦️';
             if (code.includes('snow')) return '❄️';
-            if (code.includes('mist') || code.includes('fog')) return '🌫️';
+            if (code.includes('mist') || code.includes('fog')) return '雾';
             return '🌈';
         }
 
@@ -388,7 +392,7 @@
             
             try {
                 // 从 wttr.in 获取临安天气
-                const response = await fetch('https://wttr.in/Lin%E2%80%99an?format=j1');
+                const response = await fetch('https://wttr.in/Lin\'an?format=j1');
                 const data = await response.json();
                 grid.innerHTML = '';
                 
@@ -404,23 +408,23 @@
                     const mintemp = parseInt(day.mintempC);
                     const tempDiff = maxtemp - mintemp;
                     
-                    // 获取整点数据
-                    const hourly = day.hourly && day.hourly.length > 0 ? day.hourly[0] : {};
-                    const windSpeed = hourly.windspeedKmph ? parseInt(hourly.windspeedKmph) : 5;
-                    const humidity = hourly.humidity ? parseInt(hourly.humidity) : 75;
-                    const precip = hourly.precipMM ? parseFloat(hourly.precipMM) : 0;
+                    // 估算湿度和风速 (wttr.in json 结构中获取)
+                    const hourly = day.hourly[0];
+                    const windSpeed = parseInt(hourly.windspeedKmph);
+                    const humidity = parseInt(hourly.humidity);
+                    const precip = parseFloat(hourly.precipMM);
                     
                     const prob = calculateCloudSeaProb({
                         precip, tempDiff, humidity, windSpeed
                     });
                     
-                    const weatherDesc = day.weatherDesc && day.weatherDesc.length > 0 ? day.weatherDesc[0].value : '';
+                    const weatherCode = day.weatherDesc[0].value.toLowerCase();
                     
                     const card = document.createElement('div');
                     card.className = 'forecast-day';
                     card.innerHTML = `
                         <div class="date">${dateStr}</div>
-                        <div class="weather">${getWeatherEmoji(weatherDesc)}</div>
+                        <div class="weather">${getWeatherEmoji(weatherCode)}</div>
                         <div class="cloudsea-prob">云海 ${prob}%</div>
                         <div class="temp">${mintemp}°C - ${maxtemp}°C</div>
                         <div style="font-size:0.8rem;color:#888;margin-top:5px;">💨 ${windSpeed}km/h</div>
